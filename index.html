@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Harness Is the Product: Inside Cursor Cloud Agents' Real Architecture</title>
+<style>
+body { font-family: Georgia, serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #1a1a1a; }
+h1 { font-size: 32px; line-height: 1.2; margin-bottom: 8px; }
+h2 { font-size: 24px; margin-top: 40px; }
+h3 { font-size: 20px; margin-top: 32px; }
+h4 { font-size: 18px; margin-top: 24px; }
+p { margin: 16px 0; }
+li { margin: 8px 0; }
+figure { margin: 32px 0; text-align: center; }
+figure img { max-width: 100%; border-radius: 4px; }
+figcaption { font-size: 14px; color: #666; margin-top: 8px; font-style: italic; }
+table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 15px; }
+th { background: #f5f5f0; padding: 10px 12px; text-align: left; border: 1px solid #e0e0d8; font-weight: 600; }
+td { padding: 10px 12px; border: 1px solid #e0e0d8; }
+code { background: #f5f5f0; padding: 2px 6px; border-radius: 3px; font-size: 14px; }
+hr { border: none; border-top: 1px solid #e0e0d8; margin: 32px 0; }
+a { color: #d97757; }
+</style>
+</head>
+<body>
+<h1>The Harness Is the Product: Inside Cursor Cloud Agents' Real Architecture</h1>
+
+<h2>How Cursor turned VM isolation, video artifacts, and model racing into a $29.3B bet on everything around the AI model</h2>
+
+<p>Your AI coding assistant just shipped a PR while you were on the train. It attached a video of itself clicking through the UI to prove the feature works. It resolved its own merge conflicts and squashed to a single commit. This is not a demo. 35% of Cursor's own merged pull requests are now produced this way. But here's what most engineers miss when they look at this: the model inside that agent (GPT-5, Claude, Gemini) is the least interesting part of the stack. What makes it work is everything <em>around</em> the model: VM isolation, codebase onboarding, parallel orchestration, video artifact capture, and multi-model routing. Cursor calls it a cloud agent. The more precise term is a harness.</p>
+
+<hr>
+
+<h2>Before we start! 🦸🏻‍♀️</h2>
+
+<p>If this helps you ship better AI systems:</p>
+
+<p>👏 Clap 50 times (yes, you can!) — Medium's algorithm favors this, increasing visibility to others who then discover the article.</p>
+
+<p>🔔 Follow me on <a href="https://medium.com/@han.heloir">Medium</a>, <a href="https://www.linkedin.com/in/hanheloiryan/">LinkedIn</a> and <a href="https://medium.com/@han.heloir/about">subscribe</a> to get my latest article.</p>
+
+<hr>
+
+<h2>TL;DR</h2>
+
+<li>Cursor Cloud Agents run autonomous coding tasks in isolated Linux VMs with full dev environments. Up to 10 to 20 agents run in parallel per user.</li>
+<li>The standout capability: agents build, test, and <em>use</em> the software they create, then attach video proof to the PR. This is not autocomplete. This is delegated engineering.</li>
+<li>35% of Cursor's own merged PRs come from agents. Cursor 3 "Glass" (April 2, 2026) rebuilt the entire IDE around agent orchestration. The company crossed $2B ARR.</li>
+<li>The model is a commodity input. Cursor routes GPT-5, Claude, Gemini, and its own Composer 2. The harness around it (VM isolation, codebase onboarding, artifact generation, parallel orchestration) is what you're paying $29.3B for.</li>
+<li>Self-hosted option shipped March 2026. Claude Code and OpenAI Codex solve the same problem with radically different harnesses, proving that the model layer is interchangeable but the harness layer is not.</li>
+
+<hr>
+
+<h2>Why It Matters</h2>
+
+<p>The shift from "AI suggests code" to "AI ships tested features end to end" is happening right now, and it is happening faster than most engineering teams expected. In October 2025, Cursor launched cloud agents as background workers. By February 2026, those agents could control their own computers: opening browsers, clicking through UIs, and recording video proof of their work. By April 2026, Cursor 3 tore out the chat panel entirely and rebuilt the IDE around an Agents Window where developers dispatch and monitor autonomous tasks like a project manager reviewing work.</p>
+
+<p>This matters beyond Cursor because the harness pattern is emerging everywhere. Claude Code ships background agents with worktree isolation. OpenAI Codex runs sandboxed tasks from GitHub issues. GitHub Copilot added its own coding agent. Every tool converges on the same promise: the AI works while you do something else. But the implementations are radically different. Understanding Cursor's harness teaches you how to evaluate all of them, because the differentiator is never the model. It is always the infrastructure wrapped around it.</p>
+
+<figure><img src="images/diagram-01.png" alt="Diagram 1" style="max-width:100%;"><figcaption>Image by Author — Diagram 1: The Shift</figcaption></figure>
+
+<figure><img src="images/diagram-02.png" alt="Diagram 2" style="max-width:100%;"><figcaption>Image by Author — Diagram 2: What 35% Looks Like</figcaption></figure>
+
+<hr>
+
+<h2>The Engine vs. the Car</h2>
+
+<p>You do not buy a car for the engine alone. You buy it for the chassis, the suspension, the transmission, the safety systems, and the dashboard that ties them together. The engine is interchangeable: swap a V6 for an electric motor, and the car still drives. Same with cloud agents. The LLM is one component at the bottom of the stack. The harness is everything above it that makes raw model capability useful for shipping code.</p>
+
+<p>Cursor's harness has five layers. At the top sits the <strong>interface layer</strong>: where tasks come in (Slack, GitHub, mobile, IDE). Below that, the <strong>orchestration layer</strong>: how work gets planned, which model gets picked, and how many agents run in parallel. Then the <strong>execution layer</strong>: where code actually runs (isolated VMs, not your laptop). Then the <strong>verification layer</strong>: how the agent proves its output works (computer use, video, screenshots, logs). And finally the <strong>output layer</strong>: what the developer receives (a PR with artifacts, not a chat message).</p>
+
+<p>The model sits below all five layers. You can swap GPT-5 for Claude for Gemini for Composer 2, and the harness behaves identically. This is not a theoretical claim. Cursor literally does this: it routes different models to different subtasks within the same agent session, and it runs the same task against multiple models in parallel to pick the best result. The model is the engine. The harness is the car. And Cursor's $29.3B valuation is a valuation of the car.</p>
+
+<figure><img src="images/diagram-03.png" alt="Diagram 3" style="max-width:100%;"><figcaption>Image by Author — Diagram 3: The Harness Stack</figcaption></figure>
+
+<figure><img src="images/diagram-04.png" alt="Diagram 4" style="max-width:100%;"><figcaption>Image by Author — Diagram 4: Model Interchangeability</figcaption></figure>
+
+<hr>
+
+<h2>Inside Cursor's Cloud Agents</h2>
+
+<h3>What Actually Happens</h3>
+
+<h4>Codebase Onboarding</h4>
+
+<p>The agent reads your repo before writing a single line of code. Cursor built a custom embedding model specifically for codebase recall across large repositories. When a cloud agent starts, subagents fan out in parallel to explore different parts of the codebase, each using the model best suited for that subtask. One subagent might index the frontend component tree while another maps the API routes and a third reads the database schema. The result is a context map that gives the agent working knowledge of your project before it touches any files.</p>
+
+<p>For new repos, you can kick off onboarding at cursor.com/onboard. The agent configures its own environment, installs dependencies, and records a demo video of the working application. You watch the demo to verify the agent understood your project correctly. This is not a README parser. It is an active exploration of your codebase that produces a verified baseline.</p>
+
+<figure><img src="images/diagram-05.png" alt="Diagram 5" style="max-width:100%;"><figcaption>Image by Author — Diagram 5: Onboarding Sequence</figcaption></figure>
+
+<figure><img src="images/diagram-06.png" alt="Diagram 6" style="max-width:100%;"><figcaption>Image by Author — Diagram 6: Subagent Exploration</figcaption></figure>
+
+<h4>The VM Sandbox</h4>
+
+<p>Each cloud agent gets its own isolated Linux VM with a full development environment: file system, terminal, browser, running application instance. Your laptop is not involved. There is no resource competition between agents, and there is no resource competition between agents and you. This isolation is what makes parallelism possible. You can run 10 to 20 agents simultaneously, each in its own sandbox, each working a completely different task on a completely different branch.</p>
+
+<p>Before cloud agents, local agent mode meant your machine was doing double duty: running your editor, running the agent, and running the application being tested. Three agents on one laptop meant memory pressure, port conflicts, and a fan noise that sounded like a jet engine. Cloud VMs eliminate all of that. Each agent gets a clean environment that cannot interfere with anything else.</p>
+
+<p>In March 2026, Cursor shipped self-hosted cloud agents for enterprise teams. Same capabilities: isolated VMs, full dev environments, multi-model harnesses, plugins. The difference is that your codebase, build outputs, and secrets never leave your network. The agent handles tool calls locally on your infrastructure. Same harness, different trust boundary.</p>
+
+<figure><img src="images/diagram-07.png" alt="Diagram 7" style="max-width:100%;"><figcaption>Image by Author — Diagram 7: VM Isolation</figcaption></figure>
+
+<figure><img src="images/diagram-08.png" alt="Diagram 8" style="max-width:100%;"><figcaption>Image by Author — Diagram 8: Cloud vs. Self-Hosted</figcaption></figure>
+
+<h4>Plan Mode and Model Routing</h4>
+
+<p>Cursor's workflow for complex features splits into two phases. First, you iterate locally with a model to create a detailed plan: what the feature should do, which files it touches, what the acceptance criteria look like. Once the plan is solid, you send it to a cloud agent for implementation. You move on to your next task. The agent works in the background, following the plan you agreed on.</p>
+
+<p>Model routing happens at the harness level, not the developer level. Cursor picks the best model for each subtask based on the task type and complexity. The GPT-5 Codex agent harness was specifically revamped for long time horizons in the cloud. Claude handles reasoning-heavy subtasks. Gemini processes large context windows efficiently. Composer 2, Cursor's own model trained with reinforcement learning from user interactions, handles routine coding with strong results on challenging tasks.</p>
+
+<p>The most interesting orchestration pattern is the race. Cursor dispatches the same problem to multiple models in parallel and picks the best result. The team reports this significantly improves final output quality, especially for harder bugs that require a handful of precise changes. This is why model lock-in does not matter at the harness level. The harness runs the race. The models are contestants.</p>
+
+<figure><img src="images/diagram-09.png" alt="Diagram 9" style="max-width:100%;"><figcaption>Image by Author — Diagram 9: Plan-to-Cloud Handoff</figcaption></figure>
+
+<figure><img src="images/diagram-10.png" alt="Diagram 10" style="max-width:100%;"><figcaption>Image by Author — Diagram 10: The Race Pattern</figcaption></figure>
+
+<h4>Computer Use</h4>
+
+<p>On February 24, 2026, Cursor shipped the capability that separates cloud agents from everything that came before. Agents can now use the software they create. Each VM includes a browser. The agent builds the application, launches it, navigates to localhost, and interacts with the UI the way a human would: clicking buttons, filling forms, navigating pages, and checking that elements render correctly.</p>
+
+<p>When the agent finds a problem during this verification, it does not stop and report a failure. It goes back to the code, fixes the issue, rebuilds, and tests again. This loop continues until the agent has verified that its changes actually work. When verification passes, the agent records a video of the entire session, takes screenshots of key states, and collects logs. All of this gets attached to the pull request as artifacts.</p>
+
+<p>Cursor has been dogfooding this capability internally. They used a cloud agent to build source code links for the Cursor Marketplace: the agent implemented the feature, navigated to the imported Prisma plugin, clicked each component to verify the GitHub links worked, then rebased onto main, resolved merge conflicts, and squashed to a single commit. For security work, they kicked off a cloud agent from Slack to triage a clipboard exfiltration vulnerability. The agent built an exploit page, started a backend server, loaded it in the browser, and recorded the complete attack flow. The summary appeared in the Slack thread.</p>
+
+<figure><img src="images/diagram-11.png" alt="Diagram 11" style="max-width:100%;"><figcaption>Image by Author — Diagram 11: The Verification Loop</figcaption></figure>
+
+<figure><img src="images/diagram-12.png" alt="Diagram 12" style="max-width:100%;"><figcaption>Image by Author — Diagram 12: Before vs. After Computer Use</figcaption></figure>
+
+<h4>The PR as Proof</h4>
+
+<p>The pull request from a cloud agent is not a diff. It is a diff plus a video demo plus screenshots plus logs plus a clean commit history (rebased, conflicts resolved, squashed). When you review this PR, you are not reading code and mentally simulating whether it works. You are watching a 30-second video of the agent demonstrating the feature. This changes the review bottleneck fundamentally: you verify intent, not execution.</p>
+
+<p>For teams that have adopted this workflow, the code review conversation shifted. Reviewers stopped asking "does this work?" and started asking "is this what we actually wanted?" The mechanical verification is handled by the agent. The human judgment is reserved for product decisions. That is a meaningful reallocation of engineering attention.</p>
+
+<hr>
+
+<h3>Map It to the Harness</h3>
+
+<p>Now that you have seen what actually happens, here is how it maps to the harness stack from the previous section. Each layer of the harness corresponds to a piece of the workflow you just walked through.</p>
+
+<p><strong>Interface layer.</strong> Cloud agents can be triggered from Slack, GitHub, Linear, cursor.com/agents (web), mobile, or the desktop IDE. The Agents Window in Cursor 3 replaced the chat panel with a persistent orchestration panel: task cards showing Planning, Executing, Reviewing, or Done status, with file diffs and progress indicators. You dispatch five tasks, monitor them as cards, and review results when they surface. The mental model shifted from pair programming to project management.</p>
+
+<p><strong>Orchestration layer.</strong> Plan mode, model routing, the race pattern, and subagent dispatch live here. This is the layer that decides <em>how</em> work gets done and <em>which model</em> does it. As shown in the race pattern above, Cursor does not commit to a single model. It hedges by running multiple models on the same problem and selecting the best output.</p>
+
+<p><strong>Execution layer.</strong> VM isolation and the self-hosted option. This layer determines <em>where</em> code runs and <em>who controls the environment</em>. The trust boundary decision lives here: Cursor-hosted means code leaves your machine; self-hosted means it stays on your network.</p>
+
+<p><strong>Verification layer.</strong> Computer use, video recording, screenshot capture, and log collection. This is the layer that turns a code diff into proof. Without it, cloud agents are just remote code generators. With it, they are autonomous engineers that demonstrate their work.</p>
+
+<p><strong>Output layer.</strong> The PR with artifacts. The deliverable format that closes the loop between the agent's work and the developer's review.</p>
+
+<p>Five layers of harness. One layer of model at the bottom. The model is interchangeable. The harness is not.</p>
+
+<figure><img src="images/diagram-13.png" alt="Diagram 13" style="max-width:100%;"><figcaption>Image by Author — Diagram 13: Entry Points Map</figcaption></figure>
+
+<figure><img src="images/diagram-14.png" alt="Diagram 14" style="max-width:100%;"><figcaption>Image by Author — Diagram 14: The Agents Window</figcaption></figure>
+
+<figure><img src="images/diagram-15.png" alt="Diagram 15" style="max-width:100%;"><figcaption>Image by Author — Diagram 15: The Complete Harness (Filled In)</figcaption></figure>
+
+<hr>
+
+<h2>The Platform Built on the Harness</h2>
+
+<p>The cloud agent harness is the foundation. Cursor built four platform capabilities on top of it.</p>
+
+<p><strong>Automations.</strong> Event-driven agents that trigger on a schedule or on events from external tools without you being present. When a trigger fires, Cursor spins up a cloud sandbox, follows your instructions, uses whatever MCPs you have configured, and can optionally remember the outcome of previous runs to improve over time. One limitation worth noting: automations do not yet support computer use, so automated agents cannot do visual verification.</p>
+
+<p><strong>Bugbot Autofix.</strong> Bugbot started as a code reviewer. Now, when it finds a problem on your PR, it spins up a cloud agent on its own VM, tests a fix, and proposes the fix directly on your pull request. Over 35% of Bugbot Autofix suggestions are being merged into the base PR. The resolution rate (bugs flagged by Bugbot that get fixed before merge) climbed from 52% to 76% over six months, while the average number of issues identified per run nearly doubled. The tool is getting more accurate, not just louder.</p>
+
+<p><strong>Plugin ecosystem.</strong> More than 30 plugins from partners including Atlassian, Datadog, GitLab, Glean, Hugging Face, monday.com, and PlanetScale. Most plugins contain MCPs that cloud agents can use when kicked off manually or through automations. This is where the harness becomes an integration platform: agents that can read from Jira, write to Datadog, and query PlanetScale within a single task.</p>
+
+<p><strong>Cursor 3 "Glass."</strong> Launched April 2, 2026, this is the IDE rebuilt around agent orchestration. The Agents Window replaces the chat panel. Multi-repo layout lets agents read and write across multiple repositories in a single workspace. Design Mode provides a visual editor for UI components: click an element in a live preview, describe the change in natural language, and an agent modifies the source code with the preview updating in real time. Cursor crossed $2B ARR at launch and holds roughly 25% of the AI coding tool market.</p>
+
+<figure><img src="images/diagram-16.png" alt="Diagram 16" style="max-width:100%;"><figcaption>Image by Author — Diagram 16: Platform Layer Cake</figcaption></figure>
+
+<figure><img src="images/diagram-17.png" alt="Diagram 17" style="max-width:100%;"><figcaption>Image by Author — Diagram 17: Bugbot Autofix Flow</figcaption></figure>
+
+<hr>
+
+<h2>Design Choices and Trade-offs</h2>
+
+<h3>What Cursor Got Right</h3>
+
+<p><strong>Video artifacts make review 10x faster.</strong> You verify intent, not execution. A 30-second video catches visual regressions that reading a diff cannot.</p>
+
+<p><strong>Parallel agents multiply throughput for well-defined tasks.</strong> Ten bug fixes running simultaneously while you focus on architecture. The productivity math is simple: if each agent saves 30 minutes on a well-scoped task, ten agents save five hours in one session.</p>
+
+<p><strong>Multi-surface access meets developers where they already work.</strong> Kick off an agent from Slack. Review a PR on your phone. Dispatch tasks from GitHub issues. The interface layer is the least flashy part of the harness, but it removes enough friction to change daily behavior.</p>
+
+<p><strong>Self-hosted option addresses the hardest enterprise objection.</strong> "Our code cannot leave our network" used to disqualify Cursor Cloud entirely. Since March 2026, that objection has an answer: same harness, your infrastructure.</p>
+
+<h3>What Cursor Got Wrong (Or Has Not Solved Yet)</h3>
+
+<p><strong>Lazy delete.</strong> Parallel workers occasionally use <code>// ... existing code ...</code> placeholder comments, silently deleting real code. You must review diffs carefully. This is not a rare edge case; multiple independent reviewers have flagged it.</p>
+
+<p><strong>Credit burn.</strong> Heavy agentic workflows drain credits fast. The Pro plan compute ceiling gets hit mid-month for developers who lean hard on parallel agents. Agent mode runs several model calls per task at roughly $0.04 each, and Claude Sonnet costs 2.4x more per request than Gemini. The harness decides which model to route, and that routing decision has real cost implications.</p>
+
+<p><strong>Task scoping is the real skill.</strong> Tasks that are too broad ("refactor the auth module") produce sweeping changes that require extensive review. Tasks that are too narrow ("rename this variable") are overkill. The sweet spot is medium-sized discrete tasks: "add rate limiting to the /api/auth/login route, using the existing middleware pattern in /api/users." Learning this scoping takes a few days of practice.</p>
+
+<p><strong>Legacy codebases hit the wall.</strong> Cloud agents work best with well-structured, modern codebases that have consistent conventions and good test coverage. If you point one at a legacy monolith with inconsistent patterns, expect more manual steering and lower success rates.</p>
+
+<p><strong>Agent recovery is clunky.</strong> When an agent goes in the wrong direction, the correction workflow (pause, describe the wrong turn, redirect) creates more friction than the old conversational chat model did. Cursor 3's Agents Window improved this with task cards you can fork and restart, but it is still rougher than the iterative back-and-forth of Cursor 2.</p>
+
+<p><strong>Shadow code.</strong> For CTOs and engineering managers, the biggest operational fear is logic written autonomously by an AI that human developers fail to understand or properly review. Cursor's Enterprise plan includes an AI code tracking API and audit logs to track which model authored which lines. But the review discipline has to come from the team, not the tool.</p>
+
+<figure><img src="images/diagram-18.png" alt="Diagram 18" style="max-width:100%;"><figcaption>Image by Author — Diagram 18: When Cloud Agents Help vs. Hurt</figcaption></figure>
+
+<figure><img src="images/diagram-19.png" alt="Diagram 19" style="max-width:100%;"><figcaption>Image by Author — Diagram 19: Credit Burn by Model</figcaption></figure>
+
+<hr>
+
+<h2>How Claude Code and Codex Solve It Differently</h2>
+
+<p>This is not a product review of Claude Code or OpenAI Codex. It is a harness comparison. All three tools solve the same job: ship code autonomously while the developer does something else. They use the same class of frontier models. The results are completely different because the harnesses are completely different.</p>
+
+<h3>Claude Code Background Agents</h3>
+
+<p>Claude Code takes the opposite architectural bet from Cursor on almost every dimension. It is terminal-first. Code stays on your local machine. There are no cloud VMs. Instead of parallel orchestration across many agents, Claude Code goes deep on single complex tasks: subagent spawning with worktree isolation means Claude can work on multiple branches of a project simultaneously without interference, but all of it runs locally.</p>
+
+<p>The reasoning depth is where Claude Code pulls ahead. With Opus and up to 200K tokens of context, Claude Code handles architectural refactors and complex multi-file changes that require sustained reasoning across a large codebase. The MCP integration is native and deep: Claude Code connects to local tools, databases, and services through a full ecosystem of protocol servers.</p>
+
+<p>What Claude Code does not have: video artifacts, cloud VMs, or a GUI orchestration layer. The output is a diff and a conversation log, not a PR with video proof. The trust model is local-first: your code never leaves your machine, which makes it the default choice for teams with strict data residency requirements.</p>
+
+<p>The Dispatch feature (launched March 17, 2026) adds a remote control layer: scan a QR code and your phone becomes a walkie-talkie to the Claude Code session running on your desktop. This solves the "AI works while you're away" problem, but with a single agent on a single machine, not with parallel cloud VMs.</p>
+
+<h3>OpenAI Codex</h3>
+
+<p>Codex runs tasks in cloud sandboxes triggered from a web interface or GitHub issues. The harness is simpler than Cursor's: one task at a time, tight GitHub integration, no video artifacts, no model racing. The bet is that most useful agent work starts from well-scoped issues in an issue tracker and ends with a PR.</p>
+
+<p>Where Codex wins is simplicity. Point it at a GitHub issue. It reads the issue, creates a branch, implements the change, and opens a PR. The workflow is linear and predictable. Where it loses is the absence of verification (no computer use, no video proof) and the lack of parallelism.</p>
+
+<h3>The Harness Comparison</h3>
+
+<table>
+<thead><tr><th>Harness Layer</th><th>Cursor Cloud</th><th>Claude Code</th><th>OpenAI Codex</th></tr></thead>
+<tbody>
+<tr><td>Interface</td><td>IDE + Slack + GitHub + Mobile + Web</td><td>Terminal + Phone (Dispatch)</td><td>Web + GitHub</td></tr>
+<tr><td>Orchestration</td><td>Parallel dispatch, model racing, plan mode</td><td>Subagent spawning, worktree isolation</td><td>Single task from issue</td></tr>
+<tr><td>Execution</td><td>Cloud VMs (10 to 20 parallel)</td><td>Local machine</td><td>Cloud sandbox</td></tr>
+<tr><td>Verification</td><td>Computer use + video + screenshots + logs</td><td>Test execution (no visual proof)</td><td>Test execution (no visual proof)</td></tr>
+<tr><td>Output</td><td>PR + video artifacts</td><td>Diff + conversation</td><td>PR + diff</td></tr>
+<tr><td>Model</td><td>GPT-5 / Claude / Gemini / Composer 2</td><td>Claude only</td><td>GPT series only</td></tr>
+<tr><td>Trust boundary</td><td>Code leaves machine (unless self-hosted)</td><td>Code stays local</td><td>Code in OpenAI cloud</td></tr>
+<tr><td>Parallelism</td><td>10 to 20 agents</td><td>Multiple subagents (same machine)</td><td>One task at a time</td></tr>
+</tbody></table>
+
+<h3>When Each Harness Wins</h3>
+
+<p><strong>Cursor wins when</strong> you have 10+ well-defined tasks to parallelize, you want visual proof for reviewers, your team communicates via Slack and GitHub, and you are comfortable with code in cloud VMs (or can self-host).</p>
+
+<p><strong>Claude Code wins when</strong> you have one complex architectural task requiring deep reasoning, code must stay local, you need MCP integrations with local tools, or you work terminal-first.</p>
+
+<p><strong>Codex wins when</strong> your workflow is GitHub-issue-driven, tasks are well scoped, and you want the simplest possible path from issue to PR.</p>
+
+<p>Same models available to all three. Completely different harnesses. Completely different developer experiences. The harness is the product.</p>
+
+<figure><img src="images/diagram-20.png" alt="Diagram 20" style="max-width:100%;"><figcaption>Image by Author — Diagram 20: Three Harnesses, Same Model</figcaption></figure>
+
+<figure><img src="images/diagram-21.png" alt="Diagram 21" style="max-width:100%;"><figcaption>Image by Author — Diagram 21: Pick Your Harness (Decision Tree)</figcaption></figure>
+
+<hr>
+
+<h2>Pricing: What You're Actually Paying For</h2>
+
+<p>Cursor uses credit-based billing. Every paid plan includes a credit pool denominated in dollars. When you make an AI request, credits are deducted based on two factors: which model you use and how complex the task is.</p>
+
+<table>
+<thead><tr><th>Plan</th><th>Monthly</th><th>Annual</th><th>Credit Pool</th><th>Cloud Agents</th><th>Self-Hosted</th></tr></thead>
+<tbody>
+<tr><td>Hobby</td><td>Free</td><td>Free</td><td>None</td><td>Limited</td><td>No</td></tr>
+<tr><td>Pro</td><td>$20</td><td>$16</td><td>$20</td><td>Yes</td><td>No</td></tr>
+<tr><td>Pro+</td><td>$60</td><td>$48</td><td>$60 (3x)</td><td>Yes</td><td>No</td></tr>
+<tr><td>Ultra</td><td>$200</td><td>$160</td><td>$200 (10x)</td><td>Yes</td><td>No</td></tr>
+<tr><td>Teams</td><td>$40/seat</td><td>$32/seat</td><td>$20/user</td><td>Yes</td><td>No</td></tr>
+<tr><td>Enterprise</td><td>Custom</td><td>Custom</td><td>Custom</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table>
+
+<p>The credit math matters. The $20 Pro pool covers approximately 225 Claude Sonnet requests, 550 Gemini requests, or 500 GPT-5 requests. Agent mode runs multiple model calls per task, each at roughly $0.04. A complex parallel session with 5 agents on Claude Sonnet can consume several dollars of credits in minutes. Pro compute ceiling gets hit after roughly 15 to 20 complex parallel sessions per month.</p>
+
+<p>The insight: you are not paying for model access. You can get Claude, GPT-5, and Gemini through their respective APIs for less. You are paying for the harness: VM infrastructure, codebase indexing, artifact generation pipeline, plugin ecosystem, and the orchestration layer that ties it all together.</p>
+
+<figure><img src="images/diagram-22.png" alt="Diagram 22" style="max-width:100%;"><figcaption>Image by Author — Diagram 22: Pricing Tiers at a Glance</figcaption></figure>
+
+<hr>
+
+<h2>Action Checklist</h2>
+
+<li><strong>Decide your trust boundary.</strong> Can code leave your machine? If not, evaluate Claude Code or Cursor's self-hosted option before Cursor Cloud.</li>
+
+<li><strong>Audit your codebase.</strong> Modern and well-tested repositories are strong candidates. Legacy monoliths with inconsistent conventions will require more manual steering.</li>
+
+<li><strong>Start with one agent on one well-defined task.</strong> A specific bug fix or a feature with a clear spec. Do not start with "refactor the auth module."</li>
+
+<li><strong>Set up CI before you set up agents.</strong> Cloud agents produce PRs. Your pipeline validates them. If your tests are flaky, you will waste time reviewing false failures.</li>
+
+<li><strong>Review the video artifacts.</strong> They exist for a reason. A 30-second video catches visual regressions that reading a diff cannot.</li>
+
+<li><strong>Try the race pattern.</strong> Dispatch the same task to multiple models. Compare the results. The quality difference will surprise you.</li>
+
+<li><strong>Track your credit burn for one week.</strong> Log the cost per agent task before scaling from one agent to five. The math gets real fast.</li>
+
+<li><strong>Evaluate self-hosted if enterprise.</strong> Same capabilities, code stays on your network. The compliance conversation changes entirely.</li>
+
+<hr>
+
+<h2>Recap and Next Steps</h2>
+
+<li>Cursor Cloud Agents run autonomous coding tasks in isolated VMs with video proof. 35% of Cursor's own PRs ship this way. The model is interchangeable. The harness is the product.</li>
+<li>The harness has five layers (interface, orchestration, execution, verification, output) that determine the developer experience far more than the model underneath. Cursor, Claude Code, and Codex prove this: same models, radically different harnesses, radically different outcomes.</li>
+<li>The decision is not "which model is best." The decision is "which harness fits my team's trust model, parallelism needs, and workflow."</li>
+
+<p><strong>Try this week:</strong> pick one well-scoped bug from your backlog. Kick off a single Cursor Cloud Agent (or Claude Code background agent, or Codex). Review the output. Pay attention to how the harness shaped the experience, not which model was inside it. That observation will tell you more about where this industry is going than any benchmark.</p>
+
+<hr>
+
+<h2>Credits and Further Reading</h2>
+
+<li><a href="https://cursor.com/blog/cloud-agents">Cloud Agents — Cursor Blog</a> — The original announcement (Oct 2025) explaining how Cursor uses cloud agents internally for bug fixes, quick todos, and complex features.</li>
+<li><a href="https://cursor.com/blog/agent-computer-use">Cursor Agents Can Now Control Their Own Computers — Cursor Blog</a> — The February 24, 2026 launch of computer use: video artifacts, self-testing, and the "self-driving codebase" vision.</li>
+<li><a href="https://cursor.com/changelog">Cursor Changelog</a> — Full timeline of cloud agent features: self-hosted agents (Mar 19), Composer 2 (Mar 11), plugin ecosystem (Mar 5), and Cursor 3 Glass (Apr 2).</li>
+<li><a href="https://devops.com/cursor-cloud-agents-get-their-own-computers-and-35-of-internal-prs-to-prove-it/">Cursor Cloud Agents Get Their Own Computers — DevOps.com</a> — Deep dive on the 35% PR stat and Alexi Robbins (co-head of async agents engineering) on parallel execution.</li>
+<li><a href="https://www.openaitoolshub.org/en/blog/cursor-3-agent-first-review">Cursor 3 "Glass" Review — OpenAIToolsHub</a> — Independent testing of Cursor 3 vs Claude Code vs Codex across three codebases. Agents Window, Design Mode, and cloud compute limits on Pro.</li>
+<li><a href="https://www.vantage.sh/blog/cursor-pricing-explained">Cursor Pricing Explained — Vantage</a> — Detailed breakdown of the credit-based billing system, model cost differentials, and the infrastructure spend framing.</li>
+
+<hr>
+
+<p><em>Created by Han HELOIR YAN</em></p>
+
+</body>
+</html>
