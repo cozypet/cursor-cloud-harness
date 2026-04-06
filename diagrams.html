@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cursor Cloud Agents — Diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dark: #141413;
+  --light: #faf9f5;
+  --mid-gray: #b0aea5;
+  --light-gray: #e8e6dc;
+  --orange: #d97757;
+  --blue: #6a9bcc;
+  --green: #788c5d;
+  --dark-soft: #2d2d2a;
+  --dark-muted: #5c5b55;
+  --dark-faint: #8a8880;
+  --orange-soft: #faf0eb;
+  --orange-mid: #ecc4b3;
+  --blue-soft: #eef4f9;
+  --blue-mid: #b8d4e8;
+  --green-soft: #f0f3ec;
+  --green-mid: #c0ccae;
+  --warm-bg: #f2f1ed;
+  --border: #e0ded6;
+  --border-soft: #eae8e2;
+  --red: #b54a3a;
+  --red-soft: #f9efed;
+  --red-mid: #dba9a0;
+  --amber: #b8923e;
+  --amber-soft: #f9f3e6;
+  --amber-mid: #dfc88e;
+  --shadow-sm: 0 1px 3px rgba(20,20,19,0.04), 0 1px 2px rgba(20,20,19,0.03);
+  --shadow-md: 0 4px 14px rgba(20,20,19,0.06), 0 1px 4px rgba(20,20,19,0.03);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--warm-bg);
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  color: var(--dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+.diagram-container {
+  max-width: 780px;
+  margin: 48px auto;
+  padding: 0 24px;
+}
+
+.card {
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  padding: 40px 36px 28px;
+  position: relative;
+}
+
+.card-number {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mid-gray);
+}
+
+.card-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.card-sub {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--dark-muted);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.card-body {
+  margin-top: 28px;
+}
+
+.attribution {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mid-gray);
+  text-align: right;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.callout {
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  margin-top: 20px;
+}
+.callout-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid); }
+.callout-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid); }
+.callout-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-mid); }
+.callout-neutral { background: var(--light); color: var(--dark-soft); border: 1px solid var(--border); }
+
+.tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+.tag-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-mid); }
+.tag-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid); }
+.tag-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid); }
+.tag-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-mid); }
+.tag-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-mid); }
+.tag-gray { background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray); }
+
+/* Timeline */
+.timeline { display: flex; align-items: flex-start; gap: 0; position: relative; padding: 20px 0; }
+.timeline-item { flex: 1; text-align: center; position: relative; }
+.timeline-dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 12px; position: relative; z-index: 2; }
+.timeline-line { position: absolute; top: 7px; left: 50%; right: -50%; height: 2px; background: var(--light-gray); z-index: 1; }
+.timeline-item:last-child .timeline-line { display: none; }
+.timeline-year { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: var(--dark-muted); margin-bottom: 6px; }
+.timeline-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 400; color: var(--dark-soft); line-height: 1.4; padding: 0 8px; }
+.timeline-label strong { font-weight: 600; }
+
+/* Stat cards */
+.stat-row { display: flex; gap: 20px; justify-content: center; }
+.stat-card { background: var(--light); border: 1px solid var(--border-soft); border-radius: 8px; box-shadow: var(--shadow-sm); padding: 20px 24px; text-align: center; flex: 1; max-width: 200px; }
+.stat-number { font-family: 'IBM Plex Sans', sans-serif; font-size: 32px; font-weight: 700; line-height: 1.1; }
+.stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 400; color: var(--dark-faint); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Stack diagram */
+.stack { display: flex; flex-direction: column; gap: 0; }
+.stack-layer { padding: 16px 20px; border: 1px solid; display: flex; align-items: center; gap: 14px; }
+.stack-layer:first-child { border-radius: 8px 8px 0 0; }
+.stack-layer:last-child { border-radius: 0 0 8px 8px; }
+.stack-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stack-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 600; color: var(--dark); }
+.stack-desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--dark-muted); margin-top: 2px; }
+
+/* Flow */
+.flow-h { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.flow-box { padding: 14px 18px; border-radius: 8px; text-align: center; border: 1px solid; min-width: 120px; }
+.flow-box-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; }
+.flow-box-desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 300; color: var(--dark-muted); margin-top: 4px; }
+.flow-arrow { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--mid-gray); }
+
+/* Hub spoke */
+.hub-spoke { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.hub { padding: 18px 28px; border-radius: 12px; text-align: center; }
+.hub-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 16px; font-weight: 700; }
+.spokes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 600px; }
+.spoke { padding: 10px 16px; border-radius: 8px; text-align: center; min-width: 100px; }
+.spoke-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 500; }
+.spoke-trigger { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 2px; }
+.spoke-connectors { display: flex; justify-content: center; gap: 4px; margin-bottom: -8px; }
+.spoke-connector { width: 1.5px; height: 20px; background: var(--light-gray); }
+
+/* Grid */
+.grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-cell { padding: 18px; border-radius: 8px; border: 1px solid; }
+.grid-cell-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.grid-cell-desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--dark-muted); line-height: 1.45; }
+
+/* Comparison table */
+.comp-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.comp-table th { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 14px; background: var(--warm-bg); color: var(--dark-muted); text-align: left; border-bottom: 1px solid var(--border); }
+.comp-table td { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 300; padding: 10px 14px; border-bottom: 1px solid var(--border-soft); color: var(--dark-soft); vertical-align: top; }
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table td:first-child { font-weight: 500; color: var(--dark); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+/* Bar chart */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: flex; align-items: center; gap: 14px; }
+.bar-label { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; width: 120px; text-align: right; flex-shrink: 0; }
+.bar-track { flex: 1; height: 32px; background: var(--warm-bg); border-radius: 6px; position: relative; border: 1px solid var(--border-soft); }
+.bar-fill { height: 100%; border-radius: 5px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+.bar-value { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: var(--light); }
+
+/* Side by side */
+.side-by-side { display: flex; gap: 16px; }
+.side-panel { flex: 1; border-radius: 8px; border: 1px solid; padding: 18px; }
+.side-panel-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.side-step { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--dark-muted); padding: 6px 0; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 8px; }
+.side-step:last-child { border-bottom: none; }
+.step-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Circular flow */
+.circ-flow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.circ-step { padding: 10px 16px; border-radius: 8px; border: 1px solid; text-align: center; min-width: 100px; }
+.circ-step-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; }
+.circ-arrow { font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--mid-gray); }
+.circ-branch { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+/* Pricing cards */
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pricing-card { border-radius: 8px; border: 1px solid var(--border); padding: 16px; background: var(--light); box-shadow: var(--shadow-sm); }
+.pricing-card.featured { border-color: var(--orange-mid); background: var(--orange-soft); }
+.pricing-name { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 600; color: var(--dark); }
+.pricing-price { font-family: 'IBM Plex Sans', sans-serif; font-size: 22px; font-weight: 700; margin: 6px 0; }
+.pricing-detail { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: var(--dark-faint); line-height: 1.5; }
+
+/* Decision tree */
+.dtree { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.dtree-q { padding: 14px 22px; border-radius: 100px; background: var(--blue-soft); border: 1px solid var(--blue-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--blue); text-align: center; max-width: 340px; }
+.dtree-stem { width: 1.5px; height: 20px; background: var(--light-gray); }
+.dtree-fork { display: flex; gap: 40px; justify-content: center; }
+.dtree-branch { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.dtree-answer { padding: 12px 18px; border-radius: 8px; text-align: center; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; min-width: 140px; }
+.dtree-answer-green { background: var(--green-soft); border: 1px solid var(--green-mid); color: var(--green); }
+.dtree-answer-orange { background: var(--orange-soft); border: 1px solid var(--orange-mid); color: var(--orange); }
+.dtree-answer-blue { background: var(--blue-soft); border: 1px solid var(--blue-mid); color: var(--blue); }
+
+/* Agent window mockup */
+.agent-window { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.agent-window-bar { background: var(--warm-bg); padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.agent-window-dot { width: 10px; height: 10px; border-radius: 50%; }
+.agent-window-title { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-muted); margin-left: 8px; }
+.agent-cards { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.agent-card-item { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border-soft); background: var(--light); display: flex; align-items: center; justify-content: space-between; }
+.agent-card-left { display: flex; flex-direction: column; gap: 3px; }
+.agent-card-name { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--dark); }
+.agent-card-files { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); }
+
+/* Three columns */
+.three-cols { display: flex; gap: 12px; }
+.three-col { flex: 1; border-radius: 8px; border: 1px solid; padding: 16px; display: flex; flex-direction: column; }
+.three-col-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 10px; text-align: center; }
+.three-col-layers { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.three-col-layer { padding: 8px 10px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; text-align: center; }
+
+@media (max-width: 600px) {
+  .card { padding: 28px 20px 22px; }
+  .card-title { font-size: 18px; }
+  .side-by-side { flex-direction: column; }
+  .three-cols { flex-direction: column; }
+  .grid-2x2 { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .stat-row { flex-direction: column; align-items: center; }
+  .dtree-fork { flex-direction: column; gap: 16px; }
+  .timeline { flex-direction: column; gap: 16px; }
+  .timeline-line { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- DIAGRAM 1: The Shift -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">01 / 23</div>
+    <div class="card-title">The Shift</div>
+    <div class="card-sub">Four years from autocomplete to autonomous cloud agents shipping tested PRs</div>
+    <div class="card-body">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="background: var(--light-gray);"></div>
+          <div class="timeline-year">2023</div>
+          <div class="timeline-label"><strong>Autocomplete</strong><br>Single-line suggestions</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="background: var(--blue);"></div>
+          <div class="timeline-year">2024</div>
+          <div class="timeline-label"><strong>Chat + Edit</strong><br>Multi-file inline edits</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="background: var(--amber);"></div>
+          <div class="timeline-year">2025</div>
+          <div class="timeline-label"><strong>Local Agents</strong><br>Autonomous on your machine</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft);"></div>
+          <div class="timeline-year">2026</div>
+          <div class="timeline-label"><strong>Cloud Agents</strong><br>Tested PRs with video proof</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">Each generation expands what the AI touches: line → file → repo → full workflow</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 2: What 35% Looks Like -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">02 / 23</div>
+    <div class="card-title">What 35% Looks Like</div>
+    <div class="card-sub">Cursor's internal PR breakdown: agent-authored code shipping to millions of users</div>
+    <div class="card-body">
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-number" style="color: var(--orange);">35%</div>
+          <div class="stat-label">Agent-authored PRs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" style="color: var(--dark-muted);">65%</div>
+          <div class="stat-label">Human-authored PRs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" style="color: var(--green);">$2B</div>
+          <div class="stat-label">Annualized revenue</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">This is production code merged into a product used by millions. Not a demo metric.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 3: The Harness Stack -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">03 / 23</div>
+    <div class="card-title">The Harness Stack</div>
+    <div class="card-sub">Five layers of infrastructure above the model. The harness is the product.</div>
+    <div class="card-body">
+      <div class="stack">
+        <div class="stack-layer" style="background: var(--blue-soft); border-color: var(--blue-mid);">
+          <div class="stack-icon" style="background: var(--blue); color: var(--light);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div><div class="stack-label">Interface Layer</div><div class="stack-desc">Where tasks come in: Slack, GitHub, Mobile, IDE, Web</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--orange-soft); border-color: var(--orange-mid);">
+          <div class="stack-icon" style="background: var(--orange); color: var(--light);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div><div class="stack-label">Orchestration Layer</div><div class="stack-desc">Plan mode, model routing, race pattern, subagent dispatch</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div class="stack-icon" style="background: var(--green); color: var(--light);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          </div>
+          <div><div class="stack-label">Execution Layer</div><div class="stack-desc">Isolated Linux VMs, full dev environments, self-hosted option</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--amber-soft); border-color: var(--amber-mid);">
+          <div class="stack-icon" style="background: var(--amber); color: var(--light);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div><div class="stack-label">Verification Layer</div><div class="stack-desc">Computer use, video recording, screenshots, logs</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--warm-bg); border-color: var(--border);">
+          <div class="stack-icon" style="background: var(--dark-muted); color: var(--light);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div><div class="stack-label">Output Layer</div><div class="stack-desc">PR + video demo + screenshots + logs + commit history</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--light); border-color: var(--light-gray); border-style: dashed;">
+          <div class="stack-icon" style="background: var(--light-gray); color: var(--dark-muted);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5c5b55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div><div class="stack-label" style="color: var(--dark-faint);">Model Layer (Interchangeable)</div><div class="stack-desc">GPT-5, Claude, Gemini, Composer 2... swap freely</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-blue">Five layers of harness. One layer of model. The harness is the product.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 4: Model Interchangeability -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">04 / 23</div>
+    <div class="card-title">Model Interchangeability</div>
+    <div class="card-sub">Swap the engine, the car still drives the same</div>
+    <div class="card-body">
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <div style="background: var(--warm-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 20px; margin-bottom: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint); margin-bottom: 8px;">HARNESS (identical)</div>
+            <div style="display: flex; flex-direction: column; gap: 3px;">
+              <div style="background: var(--blue-soft); padding: 4px 12px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--blue);">Interface</div>
+              <div style="background: var(--orange-soft); padding: 4px 12px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--orange);">Orchestration</div>
+              <div style="background: var(--green-soft); padding: 4px 12px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--green);">Execution</div>
+              <div style="background: var(--amber-soft); padding: 4px 12px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--amber);">Verification</div>
+              <div style="background: var(--warm-bg); padding: 4px 12px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--dark-muted); border: 1px solid var(--border-soft);">Output</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: center;">
+            <div style="padding: 8px 14px; border-radius: 6px; border: 1px dashed var(--light-gray); font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint);">GPT-5</div>
+            <div style="padding: 8px 14px; border-radius: 6px; border: 1px dashed var(--light-gray); font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint);">Claude</div>
+            <div style="padding: 8px 14px; border-radius: 6px; border: 1px dashed var(--light-gray); font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint);">Gemini</div>
+            <div style="padding: 8px 14px; border-radius: 6px; border: 1px dashed var(--light-gray); font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint);">Composer 2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-blue">Cursor routes different models to different subtasks within the same session. The harness runs the race.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 5: Onboarding Sequence -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">05 / 23</div>
+    <div class="card-title">Codebase Onboarding</div>
+    <div class="card-sub">The agent reads your repo before writing a single line</div>
+    <div class="card-body">
+      <div class="flow-h">
+        <div class="flow-box" style="background: var(--warm-bg); border-color: var(--border);">
+          <div class="flow-box-label">Repository</div>
+          <div class="flow-box-desc">Your codebase</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--blue-soft); border-color: var(--blue-mid);">
+          <div class="flow-box-label" style="color: var(--blue);">Embedding Index</div>
+          <div class="flow-box-desc">Custom model for recall</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--orange-soft); border-color: var(--orange-mid);">
+          <div class="flow-box-label" style="color: var(--orange);">Subagent Fan-out</div>
+          <div class="flow-box-desc">Parallel exploration</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div class="flow-box-label" style="color: var(--green);">Context Map</div>
+          <div class="flow-box-desc">Agent ready</div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 6: Subagent Exploration -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">06 / 23</div>
+    <div class="card-title">Subagent Exploration</div>
+    <div class="card-sub">Each subagent reads a different part of the codebase with the best model for the job</div>
+    <div class="card-body">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+        <div style="flex: 1; min-width: 140px; background: var(--blue-soft); border: 1px solid var(--blue-mid); border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--blue);">Frontend</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Component tree, routes</div>
+          <div class="tag tag-blue" style="margin-top: 8px;">Claude</div>
+        </div>
+        <div style="flex: 1; min-width: 140px; background: var(--orange-soft); border: 1px solid var(--orange-mid); border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--orange);">API Layer</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Endpoints, middleware</div>
+          <div class="tag tag-orange" style="margin-top: 8px;">GPT-5</div>
+        </div>
+        <div style="flex: 1; min-width: 140px; background: var(--green-soft); border: 1px solid var(--green-mid); border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--green);">Database</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Schema, migrations</div>
+          <div class="tag tag-green" style="margin-top: 8px;">Gemini</div>
+        </div>
+        <div style="flex: 1; min-width: 140px; background: var(--amber-soft); border: 1px solid var(--amber-mid); border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--amber);">Config</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">CI/CD, env, deps</div>
+          <div class="tag tag-amber" style="margin-top: 8px;">Composer 2</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">Best model for the subtask, not one model for everything</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 7: VM Isolation -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">07 / 23</div>
+    <div class="card-title">VM Isolation</div>
+    <div class="card-sub">Each agent gets its own sandbox. No resource competition.</div>
+    <div class="card-body">
+      <div class="side-by-side">
+        <div class="side-panel" style="border-color: var(--green-mid); background: var(--green-soft);">
+          <div class="side-panel-title" style="color: var(--green);">Cloud Agents</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div style="padding: 10px; background: var(--light); border-radius: 6px; text-align: center; border: 1px solid var(--green-mid);">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green);">VM 1</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dark-faint);">fs + browser + terminal</div>
+            </div>
+            <div style="padding: 10px; background: var(--light); border-radius: 6px; text-align: center; border: 1px solid var(--green-mid);">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green);">VM 2</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dark-faint);">fs + browser + terminal</div>
+            </div>
+            <div style="padding: 10px; background: var(--light); border-radius: 6px; text-align: center; border: 1px solid var(--green-mid);">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green);">VM 3</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dark-faint);">fs + browser + terminal</div>
+            </div>
+            <div style="padding: 10px; background: var(--light); border-radius: 6px; text-align: center; border: 1px solid var(--green-mid);">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green);">VM 4</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dark-faint);">fs + browser + terminal</div>
+            </div>
+          </div>
+        </div>
+        <div class="side-panel" style="border-color: var(--red-mid); background: var(--red-soft);">
+          <div class="side-panel-title" style="color: var(--red);">Local Agents</div>
+          <div style="padding: 16px; background: var(--light); border-radius: 6px; text-align: center; border: 1px solid var(--red-mid);">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--red);">Your Laptop</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--dark-faint); margin-top: 4px;">Agent 1 + Agent 2 + Agent 3<br>+ Your IDE + Your App</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--red); margin-top: 6px;">CPU / Memory / Port conflicts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 8: Cloud vs Self-Hosted -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">08 / 23</div>
+    <div class="card-title">Cloud vs. Self-Hosted</div>
+    <div class="card-sub">Same harness. Different trust boundary.</div>
+    <div class="card-body">
+      <div class="side-by-side">
+        <div class="side-panel" style="border-color: var(--blue-mid); background: var(--blue-soft);">
+          <div class="side-panel-title" style="color: var(--blue);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6a9bcc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            Cursor-Hosted
+          </div>
+          <div class="side-step"><div class="step-num" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid);">1</div>Code uploaded to Cursor cloud</div>
+          <div class="side-step"><div class="step-num" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid);">2</div>Processed in Cursor VMs</div>
+          <div class="side-step"><div class="step-num" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid);">3</div>PR returned with artifacts</div>
+        </div>
+        <div class="side-panel" style="border-color: var(--green-mid); background: var(--green-soft);">
+          <div class="side-panel-title" style="color: var(--green);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#788c5d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Self-Hosted
+          </div>
+          <div class="side-step"><div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid);">1</div>Code stays on your network</div>
+          <div class="side-step"><div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid);">2</div>Agent runs on your infra</div>
+          <div class="side-step"><div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid);">3</div>Same capabilities, your control</div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 9: Plan-to-Cloud Handoff -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">09 / 23</div>
+    <div class="card-title">Plan-to-Cloud Handoff</div>
+    <div class="card-sub">Iterate on the plan locally, then delegate implementation to the cloud</div>
+    <div class="card-body">
+      <div class="side-by-side">
+        <div class="side-panel" style="border-color: var(--blue-mid); background: var(--blue-soft);">
+          <div class="side-panel-title" style="color: var(--blue);">Local (You + Model)</div>
+          <div class="side-step">Define feature scope</div>
+          <div class="side-step">Identify files to change</div>
+          <div class="side-step">Set acceptance criteria</div>
+          <div class="side-step" style="border-bottom: none;"><strong style="color: var(--blue);">Lock the plan</strong></div>
+        </div>
+        <div style="display: flex; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--orange);">→</div>
+        <div class="side-panel" style="border-color: var(--orange-mid); background: var(--orange-soft);">
+          <div class="side-panel-title" style="color: var(--orange);">Cloud (Agent)</div>
+          <div class="side-step">Onboard to codebase</div>
+          <div class="side-step">Implement per plan</div>
+          <div class="side-step">Test with computer use</div>
+          <div class="side-step" style="border-bottom: none;"><strong style="color: var(--orange);">Ship PR with artifacts</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-green">You move on to your next task. The agent works in the background.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 10: The Race Pattern -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">10 / 23</div>
+    <div class="card-title">The Race Pattern</div>
+    <div class="card-sub">Same task, multiple models, pick the best result</div>
+    <div class="card-body">
+      <div style="text-align: center;">
+        <div style="display: inline-block; padding: 10px 24px; background: var(--warm-bg); border: 1px solid var(--border); border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 16px;">Fix login validation bug</div>
+        <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 16px;">
+          <div style="width: 1.5px; height: 20px; background: var(--light-gray);"></div>
+        </div>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
+          <div style="padding: 12px 18px; background: var(--blue-soft); border: 1px solid var(--blue-mid); border-radius: 8px; min-width: 120px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: var(--blue);">GPT-5</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Attempt 1</div>
+          </div>
+          <div style="padding: 12px 18px; background: var(--orange-soft); border: 1px solid var(--orange-mid); border-radius: 8px; min-width: 120px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: var(--orange);">Claude</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Attempt 2</div>
+          </div>
+          <div style="padding: 12px 18px; background: var(--green-soft); border: 1px solid var(--green-mid); border-radius: 8px; min-width: 120px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: var(--green);">Gemini</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint); margin-top: 4px;">Attempt 3</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 16px;">
+          <div style="width: 1.5px; height: 20px; background: var(--light-gray);"></div>
+        </div>
+        <div style="display: inline-block; padding: 10px 24px; background: var(--green-soft); border: 1px solid var(--green-mid); border-radius: 8px;">
+          <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--green);">Best result selected</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-blue">This is why model lock-in doesn't matter. The harness runs the race.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 11: The Verification Loop -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">11 / 23</div>
+    <div class="card-title">The Verification Loop</div>
+    <div class="card-sub">Build, test, fix, repeat: the agent proves its own work before opening a PR</div>
+    <div class="card-body">
+      <div class="circ-flow">
+        <div class="circ-step" style="background: var(--blue-soft); border-color: var(--blue-mid);"><div class="circ-step-label" style="color: var(--blue);">Build App</div></div>
+        <div class="circ-arrow">→</div>
+        <div class="circ-step" style="background: var(--orange-soft); border-color: var(--orange-mid);"><div class="circ-step-label" style="color: var(--orange);">Launch Browser</div></div>
+        <div class="circ-arrow">→</div>
+        <div class="circ-step" style="background: var(--amber-soft); border-color: var(--amber-mid);"><div class="circ-step-label" style="color: var(--amber);">Navigate UI</div></div>
+        <div class="circ-arrow">→</div>
+        <div class="circ-step" style="background: var(--warm-bg); border-color: var(--border);"><div class="circ-step-label">Visual Check</div></div>
+        <div class="circ-arrow">→</div>
+        <div class="circ-branch">
+          <div class="circ-step" style="background: var(--red-soft); border-color: var(--red-mid);"><div class="circ-step-label" style="color: var(--red);">Fail? Fix + loop</div></div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-faint);">or</div>
+          <div class="circ-step" style="background: var(--green-soft); border-color: var(--green-mid);"><div class="circ-step-label" style="color: var(--green);">Pass? Record + PR</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-green">The agent doesn't stop at first failure. It fixes, rebuilds, and tests again.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 12: Before vs After Computer Use -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">12 / 23</div>
+    <div class="card-title">Before vs. After Computer Use</div>
+    <div class="card-sub">Video artifacts change the review bottleneck from execution to intent</div>
+    <div class="card-body">
+      <div class="side-by-side">
+        <div class="side-panel" style="border-color: var(--border); background: var(--warm-bg);">
+          <div class="side-panel-title" style="color: var(--dark-muted);">Before (Diff Only)</div>
+          <div class="side-step"><div class="step-num" style="background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray);">1</div>Agent produces diff</div>
+          <div class="side-step"><div class="step-num" style="background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray);">2</div>Developer pulls branch</div>
+          <div class="side-step"><div class="step-num" style="background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray);">3</div>Runs app locally</div>
+          <div class="side-step"><div class="step-num" style="background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray);">4</div>Manually checks UI</div>
+          <div class="side-step" style="border-bottom: none;"><div class="step-num" style="background: var(--warm-bg); color: var(--dark-faint); border: 1px solid var(--light-gray);">5</div>Approves or rejects</div>
+        </div>
+        <div class="side-panel" style="border-color: var(--green-mid); background: var(--green-soft);">
+          <div class="side-panel-title" style="color: var(--green);">After (Video Proof)</div>
+          <div class="side-step"><div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid);">1</div>Agent produces diff + video</div>
+          <div class="side-step" style="border-bottom: none;"><div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid);">2</div>Developer watches 30s video</div>
+          <div style="padding: 6px 0;">
+            <div class="step-num" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid); margin: 0 auto;">3</div>
+            <div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--dark-muted); text-align: center; margin-top: 4px;">Approves or rejects</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-green">5 steps → 3 steps. You verify intent, not execution.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 13: Entry Points Map -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">13 / 23</div>
+    <div class="card-title">Entry Points Map</div>
+    <div class="card-sub">The interface layer: dispatch agents from wherever you already work</div>
+    <div class="card-body">
+      <div class="hub-spoke">
+        <div class="spokes">
+          <div class="spoke" style="background: var(--blue-soft); border: 1px solid var(--blue-mid);">
+            <div class="spoke-label" style="color: var(--blue);">Slack</div>
+            <div class="spoke-trigger">Message trigger</div>
+          </div>
+          <div class="spoke" style="background: var(--orange-soft); border: 1px solid var(--orange-mid);">
+            <div class="spoke-label" style="color: var(--orange);">GitHub</div>
+            <div class="spoke-trigger">Issue / PR comment</div>
+          </div>
+          <div class="spoke" style="background: var(--green-soft); border: 1px solid var(--green-mid);">
+            <div class="spoke-label" style="color: var(--green);">Linear</div>
+            <div class="spoke-trigger">Task assignment</div>
+          </div>
+        </div>
+        <div class="spoke-connectors">
+          <div class="spoke-connector"></div>
+          <div class="spoke-connector"></div>
+          <div class="spoke-connector"></div>
+        </div>
+        <div class="hub" style="background: var(--dark); color: var(--light);">
+          <div class="hub-label">Cloud Agent</div>
+        </div>
+        <div class="spoke-connectors">
+          <div class="spoke-connector"></div>
+          <div class="spoke-connector"></div>
+          <div class="spoke-connector"></div>
+        </div>
+        <div class="spokes">
+          <div class="spoke" style="background: var(--amber-soft); border: 1px solid var(--amber-mid);">
+            <div class="spoke-label" style="color: var(--amber);">Web</div>
+            <div class="spoke-trigger">cursor.com/agents</div>
+          </div>
+          <div class="spoke" style="background: var(--warm-bg); border: 1px solid var(--border);">
+            <div class="spoke-label" style="color: var(--dark-muted);">Mobile</div>
+            <div class="spoke-trigger">iOS / Android</div>
+          </div>
+          <div class="spoke" style="background: var(--blue-soft); border: 1px solid var(--blue-mid);">
+            <div class="spoke-label" style="color: var(--blue);">Desktop IDE</div>
+            <div class="spoke-trigger">Agents Window</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 14: The Agents Window -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">14 / 23</div>
+    <div class="card-title">The Agents Window</div>
+    <div class="card-sub">Cursor 3 replaced the chat panel with a persistent orchestration layer</div>
+    <div class="card-body">
+      <div class="agent-window">
+        <div class="agent-window-bar">
+          <div class="agent-window-dot" style="background: var(--red);"></div>
+          <div class="agent-window-dot" style="background: var(--amber);"></div>
+          <div class="agent-window-dot" style="background: var(--green);"></div>
+          <div class="agent-window-title">Agents Window</div>
+        </div>
+        <div class="agent-cards">
+          <div class="agent-card-item">
+            <div class="agent-card-left">
+              <div class="agent-card-name">Add rate limiting to /api/auth</div>
+              <div class="agent-card-files">3 files changed</div>
+            </div>
+            <span class="tag tag-green">DONE</span>
+          </div>
+          <div class="agent-card-item">
+            <div class="agent-card-left">
+              <div class="agent-card-name">Fix mobile nav dropdown z-index</div>
+              <div class="agent-card-files">Recording video...</div>
+            </div>
+            <span class="tag tag-orange">VERIFYING</span>
+          </div>
+          <div class="agent-card-item">
+            <div class="agent-card-left">
+              <div class="agent-card-name">Migrate user table to UUID primary keys</div>
+              <div class="agent-card-files">Implementing changes...</div>
+            </div>
+            <span class="tag tag-blue">EXECUTING</span>
+          </div>
+          <div class="agent-card-item">
+            <div class="agent-card-left">
+              <div class="agent-card-name">Add pagination to /api/users endpoint</div>
+              <div class="agent-card-files">Generating plan...</div>
+            </div>
+            <span class="tag tag-gray">PLANNING</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 15: The Complete Harness (Filled In) -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">15 / 23</div>
+    <div class="card-title">The Complete Harness (Filled In)</div>
+    <div class="card-sub">The abstract framework from Section 5, now concretized with Cursor's implementation</div>
+    <div class="card-body">
+      <div class="stack">
+        <div class="stack-layer" style="background: var(--blue-soft); border-color: var(--blue-mid);">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--blue);">IF</div>
+          <div><div class="stack-label" style="font-size: 14px;">Interface</div><div class="stack-desc">Slack, GitHub, Linear, Web, Mobile, Desktop IDE (Agents Window)</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--orange-soft); border-color: var(--orange-mid);">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--orange);">OR</div>
+          <div><div class="stack-label" style="font-size: 14px;">Orchestration</div><div class="stack-desc">Plan mode, model racing (GPT-5 / Claude / Gemini), subagent dispatch, parallel 10-20x</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green);">EX</div>
+          <div><div class="stack-label" style="font-size: 14px;">Execution</div><div class="stack-desc">Isolated Linux VMs, full dev environment, self-hosted option (Mar 2026)</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--amber-soft); border-color: var(--amber-mid);">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--amber);">VE</div>
+          <div><div class="stack-label" style="font-size: 14px;">Verification</div><div class="stack-desc">Computer use, browser navigation, video recording, screenshots, log capture</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--warm-bg); border-color: var(--border);">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--dark-muted);">OU</div>
+          <div><div class="stack-label" style="font-size: 14px;">Output</div><div class="stack-desc">PR + video demo + screenshots + logs + rebased commit history</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--light); border-color: var(--light-gray); border-style: dashed;">
+          <div style="width: 36px; text-align: center; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--dark-faint);">ML</div>
+          <div><div class="stack-label" style="font-size: 14px; color: var(--dark-faint);">Model (Interchangeable)</div><div class="stack-desc">GPT-5, Claude, Gemini, Composer 2... swap freely</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">Five layers built by Cursor. One layer built by model providers. The five layers are the $29.3B.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 16: Platform Layer Cake -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">16 / 23</div>
+    <div class="card-title">The Platform Built on the Harness</div>
+    <div class="card-sub">Four capabilities stacked on top of the cloud agent core</div>
+    <div class="card-body">
+      <div class="stack">
+        <div class="stack-layer" style="background: var(--blue-soft); border-color: var(--blue-mid);">
+          <div><div class="stack-label">Cursor 3 "Glass" IDE</div><div class="stack-desc">Agents Window, multi-repo, Design Mode. $2B ARR, 25% market share.</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--orange-soft); border-color: var(--orange-mid);">
+          <div><div class="stack-label">Plugins / MCPs</div><div class="stack-desc">30+ partners: Atlassian, Datadog, GitLab, Glean, Hugging Face, PlanetScale</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div><div class="stack-label">Bugbot Autofix</div><div class="stack-desc">52% → 76% resolution rate. 35% of fixes merged directly.</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--amber-soft); border-color: var(--amber-mid);">
+          <div><div class="stack-label">Automations</div><div class="stack-desc">Event-driven, scheduled. Spins up sandbox, uses MCPs, remembers past runs.</div></div>
+        </div>
+        <div class="stack-layer" style="background: var(--dark); border-color: var(--dark); color: var(--light);">
+          <div><div class="stack-label" style="color: var(--light);">Cloud Agent Harness (Foundation)</div><div class="stack-desc" style="color: var(--mid-gray);">VM isolation, model routing, computer use, artifact generation</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-blue">Every platform capability depends on the harness beneath it. The value compounds upward.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 17: Bugbot Autofix Flow -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">17 / 23</div>
+    <div class="card-title">Bugbot Autofix Flow</div>
+    <div class="card-sub">From code review to automated fix: 35% of suggestions get merged</div>
+    <div class="card-body">
+      <div class="flow-h">
+        <div class="flow-box" style="background: var(--warm-bg); border-color: var(--border);">
+          <div class="flow-box-label">PR Submitted</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--blue-soft); border-color: var(--blue-mid);">
+          <div class="flow-box-label" style="color: var(--blue);">Bugbot Reviews</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--red-soft); border-color: var(--red-mid);">
+          <div class="flow-box-label" style="color: var(--red);">Bug Found</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--orange-soft); border-color: var(--orange-mid);">
+          <div class="flow-box-label" style="color: var(--orange);">Agent Fixes</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div class="flow-box-label" style="color: var(--green);">35% Merged</div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 18: When Cloud Agents Help vs Hurt -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">18 / 23</div>
+    <div class="card-title">When Cloud Agents Help vs. Hurt</div>
+    <div class="card-sub">Task definition and codebase quality determine success</div>
+    <div class="card-body">
+      <div class="grid-2x2">
+        <div class="grid-cell" style="background: var(--green-soft); border-color: var(--green-mid);">
+          <div class="grid-cell-title" style="color: var(--green);">Well-defined + Modern</div>
+          <div class="grid-cell-desc">Cloud agents shine. Specific bugs, scoped features, test generation. High success rate.</div>
+        </div>
+        <div class="grid-cell" style="background: var(--amber-soft); border-color: var(--amber-mid);">
+          <div class="grid-cell-title" style="color: var(--amber);">Exploratory + Modern</div>
+          <div class="grid-cell-desc">Use plan mode first. Let the agent explore, but lock the plan before cloud execution.</div>
+        </div>
+        <div class="grid-cell" style="background: var(--amber-soft); border-color: var(--amber-mid);">
+          <div class="grid-cell-title" style="color: var(--amber);">Well-defined + Legacy</div>
+          <div class="grid-cell-desc">Possible with more steering. Agent needs explicit patterns. Expect manual review.</div>
+        </div>
+        <div class="grid-cell" style="background: var(--red-soft); border-color: var(--red-mid);">
+          <div class="grid-cell-title" style="color: var(--red);">Exploratory + Legacy</div>
+          <div class="grid-cell-desc">Use local agent or manual work. Cloud agents lack the context to navigate inconsistency.</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-top: 12px; padding: 0 4px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint);">← WELL-DEFINED / EXPLORATORY →</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--dark-faint);">↑ MODERN / LEGACY ↓</div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 19: Credit Burn by Model -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">19 / 23</div>
+    <div class="card-title">Credit Burn by Model</div>
+    <div class="card-sub">Same $20 credit pool, wildly different request counts</div>
+    <div class="card-body">
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label" style="color: var(--green);">Gemini</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 100%; background: var(--green); border-radius: 5px;">
+              <div class="bar-value">~550 requests</div>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label" style="color: var(--blue);">GPT-5</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 91%; background: var(--blue); border-radius: 5px;">
+              <div class="bar-value">~500 requests</div>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label" style="color: var(--orange);">Claude Sonnet</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 41%; background: var(--orange); border-radius: 5px;">
+              <div class="bar-value">~225</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">Same task, 2.4x cost difference. The harness decides which model to route.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 20: Three Harnesses, Same Model -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">20 / 23</div>
+    <div class="card-title">Three Harnesses, Same Model</div>
+    <div class="card-sub">Same frontier LLMs at the bottom. Completely different stacks above.</div>
+    <div class="card-body">
+      <div class="three-cols">
+        <div class="three-col" style="border-color: var(--orange-mid);">
+          <div class="three-col-title" style="color: var(--orange);">Cursor Cloud</div>
+          <div class="three-col-layers">
+            <div class="three-col-layer" style="background: var(--orange-soft); color: var(--orange);">IDE + Slack + GitHub + Mobile</div>
+            <div class="three-col-layer" style="background: var(--orange-soft); color: var(--orange);">Parallel dispatch + racing</div>
+            <div class="three-col-layer" style="background: var(--orange-soft); color: var(--orange);">Cloud VMs (10-20x)</div>
+            <div class="three-col-layer" style="background: var(--orange-soft); color: var(--orange);">Computer use + video</div>
+            <div class="three-col-layer" style="background: var(--orange-soft); color: var(--orange);">PR + artifacts</div>
+          </div>
+          <div class="three-col-layer" style="background: var(--warm-bg); color: var(--dark-faint); margin-top: 6px; border: 1px dashed var(--light-gray);">Frontier LLM</div>
+        </div>
+        <div class="three-col" style="border-color: var(--blue-mid);">
+          <div class="three-col-title" style="color: var(--blue);">Claude Code</div>
+          <div class="three-col-layers">
+            <div class="three-col-layer" style="background: var(--blue-soft); color: var(--blue);">Terminal + Phone (Dispatch)</div>
+            <div class="three-col-layer" style="background: var(--blue-soft); color: var(--blue);">Subagent + worktree</div>
+            <div class="three-col-layer" style="background: var(--blue-soft); color: var(--blue);">Local machine</div>
+            <div class="three-col-layer" style="background: var(--blue-soft); color: var(--blue);">Test execution only</div>
+            <div class="three-col-layer" style="background: var(--blue-soft); color: var(--blue);">Diff + conversation</div>
+          </div>
+          <div class="three-col-layer" style="background: var(--warm-bg); color: var(--dark-faint); margin-top: 6px; border: 1px dashed var(--light-gray);">Frontier LLM</div>
+        </div>
+        <div class="three-col" style="border-color: var(--green-mid);">
+          <div class="three-col-title" style="color: var(--green);">OpenAI Codex</div>
+          <div class="three-col-layers">
+            <div class="three-col-layer" style="background: var(--green-soft); color: var(--green);">Web + GitHub</div>
+            <div class="three-col-layer" style="background: var(--green-soft); color: var(--green);">Single task from issue</div>
+            <div class="three-col-layer" style="background: var(--green-soft); color: var(--green);">Cloud sandbox</div>
+            <div class="three-col-layer" style="background: var(--green-soft); color: var(--green);">Test execution only</div>
+            <div class="three-col-layer" style="background: var(--green-soft); color: var(--green);">PR + diff</div>
+          </div>
+          <div class="three-col-layer" style="background: var(--warm-bg); color: var(--dark-faint); margin-top: 6px; border: 1px dashed var(--light-gray);">Frontier LLM</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-blue">Same models available to all three. The harness is what you're choosing.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 21: Developer Workflow Comparison -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">21 / 23</div>
+    <div class="card-title">Three Workflows, One Job</div>
+    <div class="card-sub">Same job: ship code while you do something else. Three completely different developer experiences.</div>
+    <div class="card-body">
+      <div class="three-cols">
+        <div class="three-col" style="border-color: var(--orange-mid); background: var(--light);">
+          <div class="three-col-title" style="color: var(--orange);">Cursor Cloud</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange-soft); border: 1px solid var(--orange-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--orange); font-weight: 500;">1. Describe task (Slack / IDE / Mobile)</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange-soft); border: 1px solid var(--orange-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--orange); font-weight: 500;">2. Agent onboards to codebase</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange-soft); border: 1px solid var(--orange-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--orange); font-weight: 500;">3. Implements in cloud VM</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange-soft); border: 1px solid var(--orange-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--orange); font-weight: 500;">4. Tests with computer use</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange-soft); border: 1px solid var(--orange-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--orange); font-weight: 500;">5. Records video proof</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--orange); border: 1px solid var(--orange); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--light); font-weight: 600;">6. PR + video + screenshots + logs</div>
+          </div>
+          <div style="margin-top: 10px; text-align: center;"><span class="tag tag-orange">10-20x PARALLEL</span></div>
+        </div>
+        <div class="three-col" style="border-color: var(--blue-mid); background: var(--light);">
+          <div class="three-col-title" style="color: var(--blue);">Claude Code</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--blue-soft); border: 1px solid var(--blue-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--blue); font-weight: 500;">1. Describe task (Terminal / Phone)</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--blue-soft); border: 1px solid var(--blue-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--blue); font-weight: 500;">2. Deep reasoning on codebase</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--blue-soft); border: 1px solid var(--blue-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--blue); font-weight: 500;">3. Implements locally</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--blue-soft); border: 1px solid var(--blue-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--blue); font-weight: 500;">4. Runs tests</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--blue); border: 1px solid var(--blue); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--light); font-weight: 600;">5. Diff + conversation log</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--light); border: 1px dashed var(--light-gray); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--dark-faint); font-weight: 400; font-style: italic;">No video. No cloud VM.</div>
+          </div>
+          <div style="margin-top: 10px; text-align: center;"><span class="tag tag-blue">LOCAL, DEEP</span></div>
+        </div>
+        <div class="three-col" style="border-color: var(--green-mid); background: var(--light);">
+          <div class="three-col-title" style="color: var(--green);">OpenAI Codex</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--green-soft); border: 1px solid var(--green-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--green); font-weight: 500;">1. Point at GitHub issue</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--green-soft); border: 1px solid var(--green-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--green); font-weight: 500;">2. Reads issue + codebase</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--green-soft); border: 1px solid var(--green-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--green); font-weight: 500;">3. Implements in sandbox</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--green-soft); border: 1px solid var(--green-mid); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--green); font-weight: 500;">4. Runs tests</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--green); border: 1px solid var(--green); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--light); font-weight: 600;">5. PR + diff</div>
+            <div style="padding: 8px 10px; border-radius: 6px; background: var(--light); border: 1px dashed var(--light-gray); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--dark-faint); font-weight: 400; font-style: italic;">No video. No parallelism.</div>
+          </div>
+          <div style="margin-top: 10px; text-align: center;"><span class="tag tag-green">SIMPLE, LINEAR</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">Same job. Three harnesses. The harness shapes the output, the review process, and the trust model.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 22: Pick Your Harness Decision Tree -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">22 / 23</div>
+    <div class="card-title">Pick Your Harness</div>
+    <div class="card-sub">A decision tree for choosing the right agent architecture</div>
+    <div class="card-body">
+      <div class="dtree">
+        <div class="dtree-q">Does code need to stay on your machines?</div>
+        <div class="dtree-stem"></div>
+        <div class="dtree-fork">
+          <div class="dtree-branch">
+            <div class="tag tag-green" style="margin-bottom: 8px;">YES</div>
+            <div class="dtree-stem"></div>
+            <div class="dtree-q" style="font-size: 13px; padding: 10px 18px;">Complex single task or parallel batch?</div>
+            <div class="dtree-stem"></div>
+            <div class="dtree-fork" style="gap: 20px;">
+              <div class="dtree-branch">
+                <div class="tag tag-blue" style="margin-bottom: 8px;">COMPLEX</div>
+                <div class="dtree-stem"></div>
+                <div class="dtree-answer dtree-answer-blue">Claude Code</div>
+              </div>
+              <div class="dtree-branch">
+                <div class="tag tag-orange" style="margin-bottom: 8px;">BATCH</div>
+                <div class="dtree-stem"></div>
+                <div class="dtree-answer dtree-answer-green">Cursor Self-Hosted</div>
+              </div>
+            </div>
+          </div>
+          <div class="dtree-branch">
+            <div class="tag tag-orange" style="margin-bottom: 8px;">NO</div>
+            <div class="dtree-stem"></div>
+            <div class="dtree-q" style="font-size: 13px; padding: 10px 18px;">Need visual proof for reviewers?</div>
+            <div class="dtree-stem"></div>
+            <div class="dtree-fork" style="gap: 20px;">
+              <div class="dtree-branch">
+                <div class="tag tag-green" style="margin-bottom: 8px;">YES</div>
+                <div class="dtree-stem"></div>
+                <div class="dtree-answer dtree-answer-orange">Cursor Cloud</div>
+              </div>
+              <div class="dtree-branch">
+                <div class="tag tag-gray" style="margin-bottom: 8px;">NO</div>
+                <div class="dtree-stem"></div>
+                <div class="dtree-answer" style="background: var(--green-soft); border: 1px solid var(--green-mid); color: var(--green);">Codex</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+<!-- DIAGRAM 22: Pricing Tiers -->
+<div class="diagram-container">
+  <div class="card">
+    <div class="card-number">23 / 23</div>
+    <div class="card-title">Pricing at a Glance</div>
+    <div class="card-sub">You're paying for the harness, not model access</div>
+    <div class="card-body">
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-name">Hobby</div>
+          <div class="pricing-price" style="color: var(--dark-muted);">Free</div>
+          <div class="pricing-detail">No credit pool<br>Limited agents<br>Limited completions</div>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-name">Pro</div>
+          <div class="pricing-price" style="color: var(--blue);">$20<span style="font-size: 14px; font-weight: 400;">/mo</span></div>
+          <div class="pricing-detail">$20 credits<br>Cloud agents: yes<br>~225 Claude reqs</div>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-name">Pro+</div>
+          <div class="pricing-price" style="color: var(--orange);">$60<span style="font-size: 14px; font-weight: 400;">/mo</span></div>
+          <div class="pricing-detail">$60 credits (3x)<br>Cloud agents: yes<br>Recommended for agents</div>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-name">Ultra</div>
+          <div class="pricing-price" style="color: var(--green);">$200<span style="font-size: 14px; font-weight: 400;">/mo</span></div>
+          <div class="pricing-detail">$200 credits (10x)<br>Cloud agents: yes<br>Infrastructure spend</div>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-name">Teams</div>
+          <div class="pricing-price" style="color: var(--blue);">$40<span style="font-size: 14px; font-weight: 400;">/seat</span></div>
+          <div class="pricing-detail">$20/user credits<br>Shared context<br>Admin controls</div>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-name">Enterprise</div>
+          <div class="pricing-price" style="color: var(--dark-muted);">Custom</div>
+          <div class="pricing-detail">Custom credits<br>Self-hosted agents<br>Audit logs + tracking</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-orange">You can get Claude, GPT-5, and Gemini via API for less. You're paying for the harness.</div>
+    <div class="attribution">Created by Han HELOIR YAN</div>
+  </div>
+</div>
+
+</body>
+</html>
